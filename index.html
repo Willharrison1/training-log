@@ -212,6 +212,17 @@
   }
   .mini:active{transform:scale(.95); color:var(--ink); background:var(--line)}
   .mini.arm{color:var(--push); border-color:rgba(226,84,74,.5)}
+  .daypick{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:10px}
+  .dopt{
+    background:var(--card2); border:1px solid var(--edge); border-left:3px solid var(--edge); color:var(--ink);
+    border-radius:10px; padding:10px 12px; font-size:13.5px; font-weight:600; cursor:pointer; font-family:var(--body);
+    text-align:left; min-width:0; transition:transform .12s ease, background .15s;
+  }
+  .dopt:active{transform:scale(.97); background:var(--line)}
+  .dopt span{display:block; margin-top:3px; font-size:11px; font-weight:400; color:var(--mut)}
+  .dopt.push{border-left-color:var(--push)} .dopt.pull{border-left-color:var(--pull)}
+  .dopt.custom{border-left-color:var(--legs)} .dopt.rest{border-left-color:var(--run)}
+  .dopt.wide{grid-column:1 / -1}
 
   .runrow{display:flex; gap:8px; margin-top:10px; align-items:center}
   .runrow input{
@@ -1030,6 +1041,42 @@ function nextPresetSmart(){
   }
   return {p: seq, why: null};
 }
+// The auto-suggestion only fires the day straight after a push or pull session.
+// Off a rest day, a gap, or the apartment day, the user picks from every preset.
+function followsPushPull(){
+  const prev = state.sessions.filter(s=>s.date < selDate);
+  if(!prev.length) return false;
+  const last = prev[prev.length-1];
+  if(last.date !== addDays(selDate,-1)) return false;
+  const ty = typeOf(last);
+  return ty==='push' || ty==='pull';
+}
+function dayPickCard(){
+  const prev = state.sessions.filter(s=>s.date < selDate);
+  const last = prev.length ? prev[prev.length-1] : null;
+  const yday = addDays(selDate,-1);
+  let why;
+  if(!last) why = 'Nothing logged yet — start wherever you like.';
+  else if(last.date === yday) why = `Coming off ${last.label || 'a custom day'} — no automatic pick.`;
+  else if(state.restDays[yday] === 'golf') why = 'Coming off a golf day — fresh legs, your call.';
+  else if(state.restDays[yday]) why = 'Coming off a rest day — fresh, your call.';
+  else why = 'No session yesterday — your call.';
+  const lastDone = p => {
+    for(let i=prev.length-1; i>=0; i--) if(prev[i].label === p.label) return 'last: ' + fmtDate(prev[i].date);
+    return 'not logged yet';
+  };
+  const opts = PRESETS.map(p=>
+    `<button class="dopt ${p.type}${p.id===5 ? ' wide' : ''}" onclick="loadPreset(${p.id})">${p.label}<span>${lastDone(p)}</span></button>`).join('');
+  return `<div class="card">
+    <h3><span class="bar run"></span>Pick the day<span class="target">your call</span></h3>
+    <div class="note">${why} Push or pull first, heavy or volume — or build the day from scratch below.</div>
+    <div class="daypick">
+      ${opts}
+      <button class="dopt rest" onclick="toggleRest()">Rest day 😴<span>the streak stays safe</span></button>
+      <button class="dopt rest" onclick="toggleGolf()">Golf day ⛳<span>active recovery</span></button>
+    </div>
+  </div>`;
+}
 function toggleRest(){
   if(state.restDays[selDate] && state.restDays[selDate] !== 'golf') delete state.restDays[selDate];
   else state.restDays[selDate] = 1;
@@ -1440,6 +1487,8 @@ function renderWorkout(){
         <div class="note">Marked as rest — this is where the growing happens. The streak stays safe. Change of plans? Build a workout below and it un-marks itself.</div>
         <div class="exbtns"><button class="mini" onclick="toggleRest()">unmark rest</button></div>
       </div>`;
+    } else if(!followsPushPull()){
+      html += dayPickCard();
     } else {
       const sm = nextPresetSmart();
       const nx = sm.p;
@@ -1487,7 +1536,7 @@ function renderWorkout(){
       <b>Free bar:</b> never to absolute failure without a spotter — 1–2 in reserve, and set the rack safeties when in doubt.<br>
       <b>Cardio:</b> 30 minutes every session — ~1.5 mi of running, walk the rest. The health floor: don't skip it, don't stretch it.<br>
       <b>The one real run</b> lives on a rest morning — freshest legs of the week. That's where you race the pace chart; the training-day runs are never a test.<br>
-      <b>The real week:</b> ~5 weekday sessions, weekends rest (mark them — the streak freezes). The rotation picks up wherever it left off; Mondays land heavy by design.<br>
+      <b>The real week:</b> ~5 weekday sessions, weekends rest (mark them — the streak freezes). Off a rest day or the apartment day, you pick from every preset — push or pull first, your call. Straight after a push or pull day, the app lines up the other side.<br>
       <b>Fuel (lean bulk):</b> protein 150–160g daily; calories eat to the trend — the weekly average climbs +0.25 to +0.5 lb, never faster. Start ~2,500 and adjust 200 at a time. Weigh in every morning; judge only the weekly average.<br>
       <b>Bulk rule:</b> trend over +0.5 lb/wk two weeks running → trim 200 cal. Trend flat two weeks while lifts stall → add 200. PRs are the assignment again — ride the yellow lines and break the stalls.<br>
       <b>Water</b> — a lot. Sodium moderate. It shows in the face first.<br>
