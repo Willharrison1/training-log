@@ -558,6 +558,7 @@ const EXLIB = {
   clatr:{name:'Cable lateral raises (per arm)', tag:'push', sets:3, reps:'12–15', repMax:15},
   ccurl:{name:'Cable curls (single-arm, D-handle)', tag:'pull', sets:3, reps:'8–12',  repMax:12},
   nrow: {name:'Neutral-grip row (machine)',     tag:'pull', sets:2, reps:'8–12',  repMax:12},
+  chestpress:{name:'Chest press (machine)',     tag:'push', sets:2, reps:'8–12',  repMax:12},
   freeabs:{name:'Bench free abs (leg raises)',  tag:'core', sets:3, reps:'10–15', repMax:15},
   adduction:{name:'Hip adduction machine',     tag:'legs', sets:3, reps:'12–15', repMax:15},
   idb:  {name:'Incline DB press',              tag:'push', sets:4, reps:'8–12',  repMax:12},
@@ -603,7 +604,7 @@ const EXLIB = {
   sideplank:{name:'Side plank (sec as reps, per side)', tag:'core', sets:3, reps:'20–40s', repMax:999},
   abmachine:{name:'Ab crunch machine',           tag:'core', sets:3, reps:'12–20', repMax:20},
 };
-const EXNAMES = {bench:'Bench (free)', smith:'Bench (smith)', nrow:'Neutral row', freeabs:'Bench abs', ohp:'Shoulder press', fly:'Chest fly', tri:'Triceps',
+const EXNAMES = {bench:'Bench (free)', smith:'Bench (smith)', nrow:'Neutral row', chestpress:'Chest press', freeabs:'Bench abs', ohp:'Shoulder press', fly:'Chest fly', tri:'Triceps',
   dip:'Dips', latr:'Lateral raises', clatr:'Cable laterals', adduction:'Hip adduction', idb:'Incline DB press', cgb:'Close-grip bench', sqpress:'Squeeze press',
   row:'Rows', lat:'Lat pulldown', curl:'Bicep curls', rdf:'Rear delt fly',
   pullup:'Pull-ups', shrug:'Shrugs', sarow:'1-arm DB row', sapd:'Straight-arm pulldown', bbcurl:'Barbell curls', ccurl:'Cable curls',
@@ -657,14 +658,15 @@ const PRESETS = [
       abmachine:'Heavy abs — easy stimulus, big payoff.',
       pushup:'Opener at full send — fresh chest, no pressing today. Beat Day 2’s number.'}},
   {id:5, label:'Apartment Hybrid', type:'custom',
-    items:['smith','lat','clatr','nrow','ccurl','freeabs','__run','__stretch'],
+    items:['smith','lat','chestpress','nrow','clatr','ccurl','freeabs','__run','__stretch'],
     tweaks:{smith:{sets:2, reps:'6–10', repMax:10}, lat:{sets:2, reps:'8–12', repMax:12},
       clatr:{sets:2, reps:'12–15', repMax:15}, ccurl:{sets:2, reps:'8–12', repMax:12}},
     notes:{smith:'Smith bar — or the heavy DBs via the swap menu. 2 honest sets, 6–10; your smith 120 e1RM is in the log.',
       lat:'2 sets, 8–12 — full stretch at the top.',
-      clatr:'The stack — 2 strict sets, 12–15 each arm.',
+      chestpress:'Machine press — second chest hit after the smith. 2 sets, 8–12, slow on the way back.',
       nrow:'Neutral grip, chest tall — 2 sets, 8–12.',
-      ccurl:'Same stack — 2 sets per arm, 8–12.',
+      clatr:'The stack — 2 strict sets, 12–15 each arm, then straight into the curls.',
+      ccurl:'Same stack, back to back with the raises — 2 sets per arm, 8–12.',
       freeabs:'The new obsession — 3 sets on the bench: leg raises and friends, slow negatives.'}}
 ];
 
